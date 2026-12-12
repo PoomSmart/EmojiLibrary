@@ -9,6 +9,7 @@ else
 	else
 		TARGET = iphone:clang:14.5:5.0
 		export PREFIX = $(THEOS)/toolchain/Xcode11.xctoolchain/usr/bin/
+		libEmojiLibrary_LDFLAGS = -Xlinker -no_data_const
 	endif
 endif
 
