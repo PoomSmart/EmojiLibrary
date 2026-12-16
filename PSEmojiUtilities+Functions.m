@@ -174,8 +174,8 @@
         if ([emojiString isEqualToString:@"👯‍♂️"]) return PSEmojiMultiSkinTypeRabbitMM;
         NSArray *tokens = [self tokenizedMultiPersonFromString:emojiString];
         if (tokens.count >= 2) {
-            NSString *baseLeft = [self emojiBaseFirstCharacterString:tokens[0]];
-            NSString *baseRight = [self emojiBaseFirstCharacterString:tokens[1]];
+            NSString *baseLeft = [self emojiBaseFirstCharacterString:[tokens objectAtIndex:0]];
+            NSString *baseRight = [self emojiBaseFirstCharacterString:[tokens objectAtIndex:1]];
             if ([baseLeft isEqualToString:WOMAN] && [baseRight isEqualToString:WOMAN])
                 return PSEmojiMultiSkinTypeRabbitFF;
             if ([baseLeft isEqualToString:MAN] && [baseRight isEqualToString:MAN])
@@ -189,8 +189,8 @@
         if ([emojiString isEqualToString:@"🤼‍♂️"]) return PSEmojiMultiSkinTypeWrestlingMM;
         NSArray *tokens = [self tokenizedMultiPersonFromString:emojiString];
         if (tokens.count >= 2) {
-            NSString *baseLeft = [self emojiBaseFirstCharacterString:tokens[0]];
-            NSString *baseRight = [self emojiBaseFirstCharacterString:tokens[1]];
+            NSString *baseLeft = [self emojiBaseFirstCharacterString:[tokens objectAtIndex:0]];
+            NSString *baseRight = [self emojiBaseFirstCharacterString:[tokens objectAtIndex:1]];
             if ([baseLeft isEqualToString:WOMAN] && [baseRight isEqualToString:WOMAN])
                 return PSEmojiMultiSkinTypeWrestlingFF;
             if ([baseLeft isEqualToString:MAN] && [baseRight isEqualToString:MAN])
@@ -210,8 +210,8 @@
     if (emojiString && ([self isComposedCoupleMultiSkinToneEmoji:emojiString] || [self supportsCoupleSkinToneSelection:emojiString])) {
         NSArray *tokens = [self tokenizedMultiPersonFromString:emojiString];
         if (tokens.count >= 2) {
-            NSString *baseLeft = [self emojiBaseFirstCharacterString:tokens[0]];
-            NSString *baseRight = [self emojiBaseFirstCharacterString:tokens[1]];
+            NSString *baseLeft = [self emojiBaseFirstCharacterString:[tokens objectAtIndex:0]];
+            NSString *baseRight = [self emojiBaseFirstCharacterString:[tokens objectAtIndex:1]];
             if ([baseLeft isEqualToString:WOMAN]) {
                 if ([baseRight isEqualToString:WOMAN]) return PSEmojiMultiSkinTypeFF;
                 if ([baseRight isEqualToString:MAN]) return PSEmojiMultiSkinTypeFM;
@@ -904,7 +904,7 @@
             if (index == -1)
                 emoji = [NSString stringWithFormat:@"%@%@%@", baseFirst, second, third];
             else
-                emoji = [NSString stringWithFormat:@"%@%@%@", baseFirst, skinModifiers[index], third];
+                emoji = [NSString stringWithFormat:@"%@%@%@", baseFirst, [skinModifiers objectAtIndex:index], third];
             if ([emojiString hasSuffix:ZWJ27A1FE0F])
                 emoji = [emoji stringByAppendingString:ZWJ27A1FE0F];
         } else {
@@ -917,7 +917,7 @@
                     emoji = base;
                 else {
                     NSRange baseFirstRange = [base rangeOfString:baseFirst options:NSLiteralSearch];
-                    NSString *out = [NSString stringWithFormat:@"%@%@", baseFirst, skinModifiers[index]];
+                    NSString *out = [NSString stringWithFormat:@"%@%@", baseFirst, [skinModifiers objectAtIndex:index]];
                     emoji = [base stringByReplacingCharactersInRange:baseFirstRange withString:out];
                 }
             } else {
@@ -927,7 +927,7 @@
                     else
                         emoji = base;
                 } else
-                    emoji = [NSString stringWithFormat:@"%@%@", baseFirst, skinModifiers[index]];
+                    emoji = [NSString stringWithFormat:@"%@%@", baseFirst, [skinModifiers objectAtIndex:index]];
             }
         }
         if (index != -1 || withSelf)
@@ -1043,8 +1043,14 @@
         emoji = [UIKeyboardEmoji emojiWithString:emojiString hasDingbat:[self hasDingbat:emojiString]];
     else if ([UIKeyboardEmoji respondsToSelector:@selector(emojiWithString:)])
         emoji = [UIKeyboardEmoji emojiWithString:emojiString];
-    else
+    else if ([UIKeyboardEmoji instancesRespondToSelector:@selector(initWithString:)])
         emoji = [[UIKeyboardEmoji alloc] initWithString:emojiString];
+    else {
+        unsigned short codePoint = 0;
+        if (emojiString.length == 1)
+            codePoint = [emojiString characterAtIndex:0];
+        emoji = [[UIKeyboardEmoji alloc] initWithName:emojiString imageName:nil codePoint:codePoint];
+    }
     if ([emoji respondsToSelector:@selector(setSupportsSkin:)])
         emoji.supportsSkin = [self hasSkinToneVariants:emojiString];
     return emoji;
